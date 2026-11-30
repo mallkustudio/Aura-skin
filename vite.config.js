@@ -171,6 +171,24 @@ const reloadOnContentChange = {
   },
 };
 
+// Solo dev: /admin y /admin/ → /admin/index.html (panel Decap en public/).
+// Sin esto, el fallback de Vite sirve la home. En build no hace falta:
+// el hosting estático resuelve /admin/ a su index.html.
+const adminIndexInDev = {
+  name: 'admin-index-in-dev',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      if (req.url === '/admin' || req.url === '/admin/') {
+        res.statusCode = 302;
+        res.setHeader('Location', '/admin/index.html');
+        res.end();
+        return;
+      }
+      next();
+    });
+  },
+};
+
 export default defineConfig({
   plugins: [
     handlebars({
@@ -179,6 +197,7 @@ export default defineConfig({
       helpers,
     }),
     reloadOnContentChange,
+    adminIndexInDev,
   ],
   build: {
     rollupOptions: {

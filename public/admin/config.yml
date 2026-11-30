@@ -1,0 +1,324 @@
+# ------------------------------------------------------------
+# Panel de edición (Decap CMS) — solo textos e imágenes de content/
+# sitio.json y footer.json NO se exponen a propósito.
+# Todos los campos del JSON están declarados: los que no se editan
+# van con widget "hidden" para que Decap los conserve al guardar.
+# ------------------------------------------------------------
+
+# TODO: al migrar a la cuenta de la clienta, cambiar "repo" y agregar
+# base_url (y auth_endpoint si hace falta) del proxy OAuth de GitHub.
+backend:
+  name: github
+  repo: mallkustudio/Aura-skin
+  branch: master
+
+# En local: correr "npm run cms" (decap-server) junto a "npm run dev".
+local_backend: true
+
+publish_mode: simple
+locale: 'es'
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+# Nota: el límite de 8 MB va en cada campo de imagen
+# (media_library.config.max_file_size). Decap 3 exige "name" en el
+# media_library global y solo lo usa para bibliotecas externas.
+
+collections:
+  - name: contenido
+    label: Contenido del sitio
+    label_singular: Sección
+    description: Textos e imágenes de la página principal.
+    format: json
+    editor:
+      preview: false
+    files:
+      # ---------------------------------------------------- Portada
+      - name: hero
+        label: Portada (inicio)
+        file: content/hero.json
+        fields:
+          - name: logo
+            label: Logo
+            widget: hidden # conserva src, alt, ancho, alto
+          - name: frase
+            label: Frase principal
+            label_singular: Línea
+            widget: list
+            min: 1
+            max: 2
+            hint: La frase grande de la portada. Puede tener una o dos líneas.
+            field:
+              name: linea
+              label: Línea
+              widget: string
+              pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+          - name: bajada
+            label: Texto debajo de la frase
+            widget: string
+            hint: Una línea corta que acompaña a la frase principal.
+            pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+
+      # ----------------------------------------------- Experiencias
+      - name: experiencias
+        label: Experiencias
+        file: content/experiencias.json
+        fields:
+          - name: etiqueta
+            label: Etiqueta
+            widget: string
+            hint: Palabra chica que aparece arriba del título.
+            pattern: ['^(?=.*\S).{1,40}$', 'No puede quedar vacío. Máximo 40 caracteres.']
+          - name: titulo
+            label: Título
+            widget: string
+            hint: Título de la sección.
+            pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+          - name: descripcion
+            label: Descripción
+            widget: text
+            hint: Texto corto debajo del título.
+            pattern: ['^(?=[\s\S]*\S)[\s\S]{1,300}$', 'No puede quedar vacío. Máximo 300 caracteres.']
+          - name: textoBoton
+            label: Texto del botón
+            widget: string
+            hint: Lo que dice el botón de cada tarjeta, por ejemplo "Reservar".
+            pattern: ['^(?=.*\S).{1,40}$', 'No puede quedar vacío. Máximo 40 caracteres.']
+          - name: cards
+            label: Tarjetas
+            label_singular: Tarjeta
+            widget: list
+            min: 3
+            max: 3
+            allow_add: false
+            allow_remove: false
+            summary: '{{fields.titulo}}'
+            hint: Son siempre tres tarjetas. Los videos no se cambian desde acá.
+            fields:
+              - name: titulo
+                label: Título
+                widget: string
+                hint: Nombre del tratamiento.
+                pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+              - name: video
+                label: Video
+                widget: hidden
+              - name: poster
+                label: Imagen del video
+                widget: hidden
+              - name: descripcion
+                label: Descripción
+                widget: text
+                hint: Texto que se lee al abrir la tarjeta.
+                pattern: ['^(?=[\s\S]*\S)[\s\S]{1,700}$', 'No puede quedar vacío. Máximo 700 caracteres.']
+
+      # ---------------------------------------------- Nuestro espacio
+      - name: espacio
+        label: Nuestro espacio
+        file: content/espacio.json
+        fields:
+          - name: etiqueta
+            label: Etiqueta
+            widget: string
+            hint: Palabra chica que aparece arriba del título.
+            pattern: ['^(?=.*\S).{1,40}$', 'No puede quedar vacío. Máximo 40 caracteres.']
+          - name: titulo
+            label: Título
+            widget: string
+            hint: Primera parte del título.
+            pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+          - name: tituloDestacado
+            label: Palabra destacada del título
+            widget: string
+            hint: Va al final del título, con otro estilo de letra.
+            pattern: ['^(?=.*\S).{1,40}$', 'No puede quedar vacío. Máximo 40 caracteres.']
+          - name: descripcion
+            label: Descripción
+            widget: text
+            hint: Texto debajo del título.
+            pattern: ['^(?=[\s\S]*\S)[\s\S]{1,400}$', 'No puede quedar vacío. Máximo 400 caracteres.']
+          - name: imagenes
+            label: Fotos
+            label_singular: Foto
+            widget: list
+            min: 4
+            max: 4
+            allow_add: false
+            allow_remove: false
+            summary: '{{fields.alt}}'
+            hint: Son siempre cuatro fotos. Usá fotos verticales para que se vean bien.
+            fields:
+              - name: src
+                label: Foto
+                widget: image
+                choose_url: false
+                hint: Subí la foto (máximo 8 MB).
+                media_library:
+                  config:
+                    max_file_size: 8000000
+              - name: alt
+                label: Descripción de la foto
+                widget: string
+                required: true
+                pattern: ['\S', 'Escribí una descripción de la foto.']
+                hint: Describí la foto en una frase; ayuda a Google y a personas con baja visión.
+              - name: ancho
+                label: Ancho
+                widget: hidden
+              - name: alto
+                label: Alto
+                widget: hidden
+
+      # ---------------------------------------------------- Qué somos
+      - name: que-somos
+        label: Qué somos
+        file: content/que-somos.json
+        fields:
+          - name: etiqueta
+            label: Etiqueta
+            widget: string
+            hint: Palabra chica que aparece arriba del título.
+            pattern: ['^(?=.*\S).{1,40}$', 'No puede quedar vacío. Máximo 40 caracteres.']
+          - name: titulo
+            label: Título
+            widget: string
+            hint: Primera parte del título.
+            pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+          - name: tituloDestacado
+            label: Palabra destacada del título
+            widget: string
+            hint: Va al final del título, con otro estilo de letra.
+            pattern: ['^(?=.*\S).{1,40}$', 'No puede quedar vacío. Máximo 40 caracteres.']
+          - name: descripcion
+            label: Descripción
+            widget: text
+            hint: Texto debajo del título.
+            pattern: ['^(?=[\s\S]*\S)[\s\S]{1,400}$', 'No puede quedar vacío. Máximo 400 caracteres.']
+          - name: imagenes
+            label: Fotos
+            label_singular: Foto
+            widget: list
+            min: 4
+            max: 4
+            allow_add: false
+            allow_remove: false
+            summary: '{{fields.alt}}'
+            hint: Son siempre cuatro fotos.
+            fields:
+              - name: src
+                label: Foto
+                widget: image
+                choose_url: false
+                hint: Subí la foto (máximo 8 MB).
+                media_library:
+                  config:
+                    max_file_size: 8000000
+              - name: alt
+                label: Descripción de la foto
+                widget: string
+                required: true
+                pattern: ['\S', 'Escribí una descripción de la foto.']
+                hint: Describí la foto en una frase; ayuda a Google y a personas con baja visión.
+              - name: ancho
+                label: Ancho
+                widget: hidden
+              - name: alto
+                label: Alto
+                widget: hidden
+
+      # ---------------------------------------------------- Opiniones
+      - name: opiniones
+        label: Opiniones
+        file: content/opiniones.json
+        fields:
+          - name: etiqueta
+            label: Etiqueta
+            widget: string
+            hint: Palabra chica que aparece arriba del título.
+            pattern: ['^(?=.*\S).{1,40}$', 'No puede quedar vacío. Máximo 40 caracteres.']
+          - name: titulo
+            label: Título
+            widget: string
+            hint: Título de la sección.
+            pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+          - name: textoGoogle
+            label: Texto del link a Google
+            widget: string
+            hint: Lo que dice el link que lleva a las reseñas de Google.
+            pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+          - name: googleReviewsUrl
+            label: Link a las reseñas de Google
+            widget: string
+            hint: 'Pegá el link completo (empieza con https://). Si todavía no lo tenés, dejá #'
+            pattern: ['^(https://[^\s"'']+|#)$', 'Tiene que empezar con https:// (sin espacios) o ser solo #']
+          - name: testimonios
+            label: Testimonios
+            label_singular: Testimonio
+            widget: list
+            min: 1
+            summary: '{{fields.nombre}}'
+            hint: Podés agregar, quitar o reordenar testimonios.
+            fields:
+              - name: nombre
+                label: Nombre
+                widget: string
+                hint: Nombre y la inicial del apellido, por ejemplo "María L."
+                pattern: ['^(?=.*\S).{1,40}$', 'No puede quedar vacío. Máximo 40 caracteres.']
+              - name: texto
+                label: Texto
+                widget: text
+                hint: Lo que dijo la persona.
+                pattern: ['^(?=[\s\S]*\S)[\s\S]{1,220}$', 'No puede quedar vacío. Máximo 220 caracteres.']
+              - name: rating
+                label: Estrellas
+                widget: number
+                value_type: int
+                min: 1
+                max: 5
+                default: 5
+                hint: Cantidad de estrellas, de 1 a 5.
+
+      # ----------------------------------------------------- Contacto
+      - name: contacto
+        label: Contacto
+        file: content/contacto.json
+        fields:
+          - name: etiqueta
+            label: Etiqueta
+            widget: string
+            hint: Palabra chica que aparece arriba del título.
+            pattern: ['^(?=.*\S).{1,40}$', 'No puede quedar vacío. Máximo 40 caracteres.']
+          - name: titulo
+            label: Título
+            widget: string
+            hint: Título de la sección.
+            pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+          - name: descripcion
+            label: Descripción
+            widget: text
+            hint: Texto debajo del título.
+            pattern: ['^(?=[\s\S]*\S)[\s\S]{1,300}$', 'No puede quedar vacío. Máximo 300 caracteres.']
+          - name: whatsapp
+            label: WhatsApp
+            widget: object
+            collapsed: false
+            fields:
+              - name: texto
+                label: Texto del botón
+                widget: string
+                hint: Lo que dice el botón de WhatsApp.
+                pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+              - name: mensaje
+                label: Mensaje inicial
+                widget: string
+                hint: Mensaje que aparece escrito al abrir WhatsApp
+                pattern: ['^(?=.*\S).{1,150}$', 'No puede quedar vacío. Máximo 150 caracteres.']
+          - name: reservas
+            label: Reservas
+            widget: hidden # conserva texto, ariaLabel
+          - name: instagram
+            label: Instagram
+            widget: hidden # conserva ariaLabel
+          - name: mapaTitulo
+            label: Título del mapa
+            widget: hidden
