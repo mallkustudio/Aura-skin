@@ -45,14 +45,17 @@ collections:
             label: Frase principal
             label_singular: Línea
             widget: list
-            min: 1
+            min: 2
             max: 2
-            hint: La frase grande de la portada. Puede tener una o dos líneas.
+            allow_add: false
+            allow_remove: false
+            allow_reorder: false
+            hint: 'Dos líneas: la primera arriba, la segunda abajo.'
             field:
               name: linea
               label: Línea
               widget: string
-              pattern: ['^(?=.*\S).{1,80}$', 'No puede quedar vacío. Máximo 80 caracteres.']
+              pattern: ['^(?=.*\S).{1,45}$', 'No puede quedar vacío. Máximo 45 caracteres.']
           - name: bajada
             label: Texto debajo de la frase
             widget: string
@@ -116,6 +119,11 @@ collections:
       - name: espacio
         label: Nuestro espacio
         file: content/espacio.json
+        # Fotos en su propia carpeta. "/" al inicio = desde la raíz del repo.
+        media_folder: /public/images/espacio
+        public_folder: /images/espacio
+        editor:
+          preview: true # maqueta de la grilla (admin/preview.js)
         fields:
           - name: etiqueta
             label: Etiqueta
@@ -146,7 +154,7 @@ collections:
             allow_add: false
             allow_remove: false
             summary: '{{fields.alt}}'
-            hint: Son siempre cuatro fotos. Usá fotos verticales para que se vean bien.
+            hint: 'Son siempre cuatro fotos. Están en el mismo orden que en la vista previa de la derecha: 1 arriba a la izquierda, 2 arriba a la derecha, 3 abajo a la izquierda, 4 abajo a la derecha.'
             fields:
               - name: src
                 label: Foto
@@ -173,6 +181,10 @@ collections:
       - name: que-somos
         label: Qué somos
         file: content/que-somos.json
+        media_folder: /public/images/que-somos
+        public_folder: /images/que-somos
+        editor:
+          preview: true # maqueta de la grilla (admin/preview.js)
         fields:
           - name: etiqueta
             label: Etiqueta
@@ -203,7 +215,7 @@ collections:
             allow_add: false
             allow_remove: false
             summary: '{{fields.alt}}'
-            hint: Son siempre cuatro fotos.
+            hint: 'Son siempre cuatro fotos. Están en el mismo orden que en la vista previa de la derecha: 1 arriba a la izquierda, 2 arriba a la derecha, 3 abajo a la izquierda, 4 abajo a la derecha. Usá fotos cuadradas.'
             fields:
               - name: src
                 label: Foto

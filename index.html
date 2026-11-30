@@ -90,20 +90,33 @@
     <!-- Capa 3: Contenido -->
     <div class="hero__content">
 
-      <img
-        class="hero__logo"
-        src="{{{hero.logo.src}}}"
-        alt="{{hero.logo.alt}}"
-        width="{{hero.logo.ancho}}"
-        height="{{hero.logo.alto}}"
-        fetchpriority="high"
-      />
+      <!-- Logo + frase. El molde invisible reserva siempre la misma altura;
+           la frase real se apoya en su borde inferior y crece hacia arriba,
+           así la divisoria y la bajada no se mueven aunque cambie el texto. -->
+      <div class="hero__top">
+        <div class="hero__top-molde" aria-hidden="true">
+          <span class="hero__logo" style="aspect-ratio: {{hero.logo.ancho}} / {{hero.logo.alto}}"></span>
+          <span class="hero__headline hero__headline--molde"></span>
+        </div>
 
-      <h1 class="sr-only">Aura Skin &amp; Spa: head spa y tratamientos de bienestar en Buenos Aires</h1>
+        <div class="hero__top-real">
+          <img
+            class="hero__logo"
+            src="{{{hero.logo.src}}}"
+            alt="{{hero.logo.alt}}"
+            width="{{hero.logo.ancho}}"
+            height="{{hero.logo.alto}}"
+            fetchpriority="high"
+          />
 
-      <p class="hero__headline">
-        {{#each hero.frase}}{{#unless @first}}<br>{{/unless}}{{this}}{{/each}}
-      </p>
+          <h1 class="sr-only">Aura Skin &amp; Spa: head spa y tratamientos de bienestar en Buenos Aires</h1>
+
+          <p class="hero__headline">
+            {{#each hero.frase}}{{#unless @first}}<br>{{/unless}}{{this}}{{/each}}
+          </p>
+        </div>
+      </div>
+
       <p class="hero__subheadline">{{hero.bajada}}</p>
     </div>
 

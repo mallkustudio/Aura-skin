@@ -97,6 +97,9 @@
   z-index: var(--z-content);
   text-align: center;
   padding: 0 var(--container-pad);
+  /* Ancho fijo (no según el texto): la frase real está fuera del flujo
+     y no debe definir el ancho del bloque. Con texto centrado se ve igual. */
+  width: 100%;
   max-width: 860px;
 
   opacity: 0;
@@ -129,6 +132,42 @@
   color: rgba(255, 255, 255, 0.65);
   letter-spacing: 0.04em;
   margin-bottom: var(--space-5);
+}
+
+/* ---- Frase anclada abajo ----
+   .hero__top-molde (invisible) define la altura del bloque logo + frase
+   con un texto de referencia fijo. .hero__top-real se apoya en el borde
+   inferior del molde: si la frase tiene más o menos líneas, crece o se
+   achica hacia arriba y la divisoria + bajada quedan siempre en su lugar. */
+.hero__top {
+  position: relative;
+}
+
+.hero__top-molde {
+  visibility: hidden;
+}
+
+/* Texto de referencia: la frase original. Solo reserva espacio (no se ve
+   ni lo leen buscadores ni lectores de pantalla). Cambiarlo mueve la bajada. */
+.hero__headline--molde {
+  display: block;
+  white-space: pre-line;
+}
+
+.hero__headline--molde::before {
+  content: 'Respira profundo.\A El resto corre por nuestra cuenta.';
+}
+
+.hero__top-real {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* El margen inferior lo aporta el molde (colapsa fuera de .hero__top) */
+.hero__top-real .hero__headline {
+  margin-bottom: 0;
 }
 
 /* Thin decorative separator between headline and subheadline */
